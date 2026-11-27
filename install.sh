@@ -12,11 +12,12 @@ if ! sudo -v; then
     su -c "/sbin/usermod -aG sudo $USER"
     echo "Joining sudo group.. Please re-run ./install.sh"
     newgrp sudo
+    exit 2
 fi
 
 # Install needed packages via apt
 sudo apt install zsh tmux screen git vim curl wget sed gawk grep \
-    autojump exuberant-ctags urlview
+    autojump exuberant-ctags urlview passwd login
 
 # Get latest dotfiles
 [[ -d ~/dotfiles ]] || git clone "$dotrepo"
@@ -26,18 +27,18 @@ echo "Pulling latest origin/master..."
 git pull --no-rebase origin master;echo
 
 # Ask to install mysources.list as sources.list (if wordcount-Δ >20)
-slwc=$(wc -w /etc/apt/sources.list | cut -d' ' -f1)
-mslwc=$(wc -w ~/dotfiles/etc/apt/sources.list.d/mysources.list | cut -d' ' -f1)
-msldst='/etc/apt/sources.list' #msldst='/etc/apt/sources.list.d/mysources.list'
-if [[ $(( slwc - mslwc )) -gt 20 || $(( mslwc - slwc )) -gt 20 ]]; then
-    read -rn1 -p $'Install mysources.list to '"$msldst"$' ?\n'
-    if [[ $REPLY =~ ^[Yy]$ ]]; then
-        sudo cp "$msldst" "${msldst}.bak" &&
-        sudo cp ~/dotfiles/etc/apt/sources.list.d/mysources.list "$msldst" &&
-        sudo vim "$msldst"
-        sudo apt update
-    fi
-fi
+#slwc=$(wc -w /etc/apt/sources.list | cut -d' ' -f1)
+#mslwc=$(wc -w ~/dotfiles/etc/apt/sources.list.d/mysources.list | cut -d' ' -f1)
+#msldst='/etc/apt/sources.list' #msldst='/etc/apt/sources.list.d/mysources.list'
+#if [[ $(( slwc - mslwc )) -gt 20 || $(( mslwc - slwc )) -gt 20 ]]; then
+#    read -rn1 -p $'Install mysources.list to '"$msldst"$' ?\n'
+#    if [[ $REPLY =~ ^[Yy]$ ]]; then
+#        sudo cp "$msldst" "${msldst}.bak" &&
+#        sudo cp ~/dotfiles/etc/apt/sources.list.d/mysources.list "$msldst" &&
+#        sudo vim "$msldst"
+#        sudo apt update
+#    fi
+#fi
 
 # Install dotfiles
 # TODO: handle existing files
@@ -69,5 +70,5 @@ EOF
 reset
 fi
 
-echo "Re-login to complete zsh install"
+echo "Re-login to complete zsh install!"
 exit 0

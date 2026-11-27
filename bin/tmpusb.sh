@@ -13,6 +13,7 @@ if [[ -b $tu_dev ]]; then
     [[ ! -e $tu_key ]] && { echo "TmpUsb: key file not found!"; exit 1; }
     if [[ -b $tu_unarmed && $(readlink "$tu_dev") == $(readlink "$tu_unarmed") ]]; then
         echo 'TmpUsb: Found Unarmed TmpUsb. Copying key & Arming...'
+        rm -dI /root/.tmpusb/mnt
         mkdir /root/.tmpusb/mnt || exit 1
         chmod -R 700 /root/.tmpusb || exit 1
         mount -o uid=0,gid=0,fmask=0177,dmask=0177 "$tu_dev" /root/.tmpusb/mnt || exit 1
@@ -22,7 +23,6 @@ if [[ -b $tu_dev ]]; then
         diff -q "$tu_key" "/root/.tmpusb/mnt/$(basename "$tu_key")" &&
             echo 'TmpUsb: Armed.'
         umount /root/.tmpusb/mnt
-        rm -dI /root/.tmpusb/mnt
     fi
 else
     echo "TmpUsb not found!"
